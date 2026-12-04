@@ -30,6 +30,24 @@ function inlineIcons() {
   }
 }
 
+// Fills {{homepage}}, {{description}} and {{version}} in index.html from package.json,
+// so the link-preview tags are set in one place.
+function packageFields() {
+  const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
+  const escape = text => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+  return {
+    name: 'package-fields',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: html =>
+        html.replace(/\{\{(\w+)\}\}/g, (placeholder, field) => {
+          if (!(field in pkg)) throw new Error(`package-fields: package.json has no "${field}" for ${placeholder}`)
+          return escape(pkg[field])
+        }),
+    },
+  }
+}
+
 // Renames the built index.html (the dev server still serves index.html).
 // Listed after viteSingleFile so it renames the finished, all-in-one file.
 function renameHtml(fileName) {
@@ -48,5 +66,5 @@ function renameHtml(fileName) {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), viteSingleFile(), inlineIcons(), renameHtml('bookend-system.html')],
+  plugins: [react(), packageFields(), viteSingleFile(), inlineIcons(), renameHtml('bookend-system.html')],
 })

@@ -4,7 +4,16 @@
     <meta charset="UTF-8" />
     <link rel="icon" href="/src/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>bookend-system-app</title>
+    <title>The Bookend System</title>
+    <!-- {{...}} values come from package.json (see vite.config.js) -->
+    <meta name="description" content="{{description}}" />
+
+    <!-- Link previews (Slack, iMessage, Discord, social media, ...) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="The Bookend System" />
+    <meta property="og:description" content="{{description}}" />
+    <meta property="og:url" content="{{homepage}}" />
+    <meta name="twitter:card" content="summary" />
   </head>
   <body>
     <div id="root"></div>
