@@ -17,6 +17,7 @@ import cmudictText from './dictionaries/cmudict.txt?raw'
 import knownWordsText from './dictionaries/known-words.txt?raw'
 import cmudictLicense from './dictionaries/CMUDICT-LICENSE.txt?raw'
 import wordnetLicense from './dictionaries/WORDNET-LICENSE.txt?raw'
+import { version } from '../package.json'
 import './App.css'
 
 const PAGE_SIZE = 200
@@ -205,6 +206,7 @@ function App() {
           <summary>Noun list from WordNet 3.1, © 2011 Princeton University (WordNet license)</summary>
           <pre>{wordnetLicense}</pre>
         </details>
+        <p className="version">v{version}</p>
       </footer>
     </main>
   )

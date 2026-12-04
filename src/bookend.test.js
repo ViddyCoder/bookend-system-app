@@ -88,6 +88,12 @@ test('noun list recognises nouns in words and phrases', () => {
   assert.ok(!isNoun(nouns, 'HAPPY'))
 })
 
+test('README shows the version from package.json (run: node scripts/sync-version.js)', () => {
+  const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
+  assert.ok(readme.includes(`<!-- version -->v${version}<!-- /version -->`))
+})
+
 test('a closing "st" is not flagged as ambiguous', () => {
   assert.deepEqual(find('971', 'BEST').altDigits, [])
 })

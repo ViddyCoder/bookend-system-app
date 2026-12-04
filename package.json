@@ -1,7 +1,7 @@
 {
   "name": "bookend-system-app",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "build:words": "node scripts/data/build-known-words.js",
     "build:phrases": "node scripts/data/process-phrases.js && node scripts/data/add-pronunciations.js",
-    "test": "node --test"
+    "test": "node --test",
+    "version": "node scripts/sync-version.js"
   },
   "dependencies": {
     "marked": "^18.4.0",

@@ -1,5 +1,7 @@
 # The Bookend System
 
+**Version:** <!-- version -->v1.0.1<!-- /version -->
+
 A web app that finds words and phrases encoding three-digit numbers under the
 Bookend System: the first digit is the first consonant sound, the second digit
 the first vowel after it, and the third digit the final consonant sound. The
@@ -17,6 +19,10 @@ npm run dev      # development server at http://localhost:5173
 npm test         # matching rules tests
 npm run build    # dist/bookend-system.html
 ```
+
+To release a new version, run `npm version 1.0.2 --no-git-tag-version` (with
+the new number). It updates `package.json` and the version at the top of this
+README; the app shows it at the bottom of the page.
 
 The build is a single self-contained HTML file with the dictionaries built in,
 so it works offline and can be opened directly on a phone or hosted as a static
