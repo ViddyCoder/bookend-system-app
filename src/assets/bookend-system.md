@@ -5,9 +5,9 @@
 
 ## Overview
 
-The Bookend System converts three-digit numbers into memorable words or phrases. Each digit encodes a single phonetic feature: the first consonant sound, the first vowel sound, and the final consonant sound. These two consonants are the **bookends** — they bracket the vowel and anchor the word in phonetic space. Any sounds in between are unconstrained, giving you wide latitude to find a vivid, natural word or phrase for any number.
+The Bookend System converts three-digit numbers into memorable words or phrases. Each digit encodes a single phonetic feature: the first consonant sound, the first vowel sound after the first consonant, and the final consonant sound. These two consonants are the **bookends** — they bracket the vowels. Any sounds in between are unconstrained, giving you latitude to find a vivid, natural word or phrase for any number.
 
-The system is a pure encoding scheme, not a memory method on its own. Its output — a concrete word or phrase — can then be used as raw material for any mnemonic technique, including the Quest System.
+The system's output — a concrete word or phrase — can then be used as raw material for any mnemonic technique.
 
 ---
 
@@ -80,7 +80,7 @@ Note: It's okay to start a word with a vowel. The main constraint is on the firs
 - 0 → oh (first vowel)
 - 1 → t / d (closing)
 
-A word starting with *sh*, containing an *oh* vowel, and ending in *t* or *d*: **showboat**. The *sh* opens, the *oh* is the first vowel, the *t* closes. The *b* in the middle is unconstrained filler.
+A word starting with *ch*, containing an *oh* vowel, and ending in *t* or *d*: **chokehold**. The *ch* opens, the *oh* is the first vowel, the *d* closes. The *k* and *h* in the middle are unconstrained fillers.
 
 ---
 
@@ -111,10 +111,6 @@ Candidates: *ran*, *rattan*
 
 Candidates: *bile*, *pile*, *Bible*, *bicycle*
 
-**`000`** — s/z + oh + s/z
-
-Candidates: *Soyuz*
-
 **`387`** — m + ay + k/g
 
 Candidates: *make*
@@ -130,7 +126,7 @@ Candidates: *dime*, *time*
 The system gives you a phonetic target, not a unique answer. Your goal is to find the most vivid, concrete, and personally memorable word or phrase that satisfies the three constraints.
 
 Prefer words that are:
-- **Concrete and imageable** — *cannon* beats *concern*; *blaze* beats *behavior*
+- **Concrete and imageable** — *tomb* beats *doom*; *moonlight* beats *impunity*
 - **Emotionally charged or strange** — an image you'll remember is better than a technically correct but forgettable word
 - **Short enough to image quickly** — one or two syllables is ideal; longer phrases are fine if the image is strong
 
@@ -140,15 +136,9 @@ For a phrase, read the phonetic features across the whole phrase as if it were s
 
 ---
 
-## Preparing Your Lexicon
+## On Lexicons
 
-The Bookend System has 1,000 possible numbers (000–999). You do not need to pre-encode all of them, but a prepared lexicon — even a partial one — makes retrieval fast and consistent.
-
-A practical approach:
-
-1. **Anchor the common digits first.** Digits 1 (t/d), 4 (r), 5 (l), and 9 (p/b) appear in an enormous number of English words. Start with combinations involving these and build your lexicon outward.
-2. **Record your choices.** Once you've settled on a word for a number, write it down. Consistency matters more than optimality — the same word every time is easier to retrieve than the best word sometimes.
-3. **Use memorable personal associations.** If *421* instantly makes you think of *rental car* from a specific memory, use it. Personal resonance outperforms abstract vividness.
+The Bookend System has 1,000 possible numbers (000–999). You do not need to pre-encode all of them. In fact, for memorizing longer sequences, it's helpful to stay flexible.
 
 ---
 
