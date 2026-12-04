@@ -30,7 +30,19 @@ All in `src/dictionaries/`:
 |---|---|---|
 | `cmudict.txt` | Word pronunciations | CMU Pronouncing Dictionary |
 | `known-words.txt` | The cmudict words that are ordinary English words, used by "Hide names" | `npm run build:words` |
-| `phrases-with-pronunciation.txt` | Multi-word phrases with pronunciations | `node ../data/add-pronunciations.js` |
+| `phrases-with-pronunciation.txt` | Multi-word phrases with pronunciations | `npm run build:phrases` |
+
+The scripts that make these are in `scripts/data/`. The phrase pipeline runs in
+three steps, each writing the next step's input next to the scripts:
+
+1. `node scripts/data/download-two-phrase-wiktionary-entries.js` downloads
+   Wiktionary's multiword terms to `raw-phrases.txt` (slow; only needed to
+   refresh the list).
+2. `process-phrases.js` filters them into `phrases.txt`.
+3. `add-pronunciations.js` looks up each word in `cmudict.txt` and writes
+   `src/dictionaries/phrases-with-pronunciation.txt`.
+
+`npm run build:phrases` runs steps 2 and 3.
 
 The matching rules (digit-to-sound mappings and ambiguity flags) are in
 [src/bookend.js](src/bookend.js).

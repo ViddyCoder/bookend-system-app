@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "build:words": "node scripts/build-known-words.js",
+    "build:words": "node scripts/data/build-known-words.js",
+    "build:phrases": "node scripts/data/process-phrases.js && node scripts/data/add-pronunciations.js",
     "test": "node --test"
   },
   "dependencies": {

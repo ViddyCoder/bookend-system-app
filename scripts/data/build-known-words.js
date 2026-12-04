@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'fs'
 import nspell from 'nspell'
 import dictionary from 'dictionary-en'
 
-const dictDir = new URL('../src/dictionaries/', import.meta.url)
+const dictDir = new URL('../../src/dictionaries/', import.meta.url)
 const spell = nspell(dictionary)
 
 const words = new Set()
