@@ -2,7 +2,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { createDictionary, findMatchingWords, parsePhrases } from './bookend.js'
+import {
+  createDictionary,
+  findMatchingWords,
+  isNoun,
+  parseNouns,
+  parsePhrases,
+} from './bookend.js'
 
 const dictDir = new URL('./dictionaries/', import.meta.url)
 const dict = createDictionary(
@@ -72,6 +78,14 @@ test('multi-word phrases are included only when passed in', () => {
   assert.ok(find('009', 'slag heap', { phrases }) === undefined)
   assert.ok(find('049', 'slag heap', { phrases }), 'slag heap should encode 049')
   assert.ok(!find('153', 'time bomb'), 'phrases are off by default')
+})
+
+test('noun list recognises nouns in words and phrases', () => {
+  const nouns = parseNouns(readFileSync(new URL('nouns.txt', dictDir), 'utf8'))
+  assert.ok(isNoun(nouns, 'HABIT'))
+  assert.ok(isNoun(nouns, 'time bomb'))
+  assert.ok(!isNoun(nouns, 'QUICKLY'))
+  assert.ok(!isNoun(nouns, 'HAPPY'))
 })
 
 test('a closing "st" is not flagged as ambiguous', () => {

@@ -137,6 +137,17 @@ export function findMatchingWords(digits, dict, { commonOnly = true, phrases = n
   return matches
 }
 
+/** Parses nouns.txt (one lowercase noun per line) into a Set. */
+export function parseNouns(text) {
+  return new Set(text.split(/\r?\n/).filter(Boolean))
+}
+
+/** Whether a word or phrase is in the noun list ("one-time" also checks "one time"). */
+export function isNoun(nouns, word) {
+  const lower = word.toLowerCase()
+  return nouns.has(lower) || nouns.has(lower.replace(/-/g, ' '))
+}
+
 /** Parses phrases-with-pronunciation.txt ("phrase<TAB>phonemes" per line). */
 export function parsePhrases(text) {
   const phrases = []

@@ -31,6 +31,7 @@ All in `src/dictionaries/`:
 | `cmudict.txt` | Word pronunciations | CMU Pronouncing Dictionary |
 | `known-words.txt` | The cmudict words that are ordinary English words, used by "Hide names" | `npm run build:words` |
 | `phrases-with-pronunciation.txt` | Multi-word phrases with pronunciations | `npm run build:phrases` |
+| `nouns.txt` | Nouns, used by "Nouns only" | `node scripts/data/download-wordnet-nouns.js` |
 
 The scripts that make these are in `scripts/data/`. The phrase pipeline runs in
 three steps, each writing the next step's input next to the scripts:
@@ -58,6 +59,9 @@ The matching rules (digit-to-sound mappings and ambiguity flags) are in
   available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
   The phrase list in `phrases-with-pronunciation.txt` is shared under the same
   license.
+- **Nouns:** `nouns.txt` lists the nouns in [WordNet 3.1](https://wordnet.princeton.edu/),
+  © 2011 Princeton University, used under the WordNet license. See
+  [src/dictionaries/WORDNET-LICENSE.txt](src/dictionaries/WORDNET-LICENSE.txt).
 - **Name filtering:** `known-words.txt` is built by checking words against the
   en_US Hunspell dictionary from the [`dictionary-en`](https://github.com/wooorm/dictionaries)
   package (used at build time only; see that package for its license).

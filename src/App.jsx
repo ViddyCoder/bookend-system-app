@@ -3,7 +3,9 @@ import {
   consonantLabels,
   createDictionary,
   findMatchingWords,
+  isNoun,
   longestFirst,
+  parseNouns,
   parsePhrases,
   shortestFirst,
   vowelLabels,
@@ -14,6 +16,7 @@ import { RulesSidebar } from './RulesSidebar.jsx'
 import cmudictText from './dictionaries/cmudict.txt?raw'
 import knownWordsText from './dictionaries/known-words.txt?raw'
 import cmudictLicense from './dictionaries/CMUDICT-LICENSE.txt?raw'
+import wordnetLicense from './dictionaries/WORDNET-LICENSE.txt?raw'
 import './App.css'
 
 const PAGE_SIZE = 200
@@ -21,11 +24,14 @@ const PAGE_SIZE = 200
 function App() {
   const [dict, setDict] = useState(null)
   const [digits, setDigits] = usePersistentState('digits', '')
-  const [sortShortest, setSortShortest] = usePersistentState('sortShortest', false)
+  // Every option starts on for a first-time visitor; after that, their choices are remembered.
+  const [sortShortest, setSortShortest] = usePersistentState('sortShortest', true)
   const [commonOnly, setCommonOnly] = usePersistentState('hideNames', true)
-  const [hideAmbiguous, setHideAmbiguous] = usePersistentState('hideAmbiguous', false)
+  const [hideAmbiguous, setHideAmbiguous] = usePersistentState('hideAmbiguous', true)
   const [includePhrases, setIncludePhrases] = usePersistentState('includePhrases', false)
   const [phrases, setPhrases] = useState(null)
+  const [preferNouns, setPreferNouns] = usePersistentState('preferNouns', true)
+  const [nouns, setNouns] = useState(null)
   const [expandedFor, setExpandedFor] = useState(null) // the digits "Show all" was clicked for
   const [rulesOpen, setRulesOpen] = useState(false)
 
@@ -47,14 +53,29 @@ function App() {
     }
   }, [includePhrases, phrases])
 
-  const phrasesLoading = includePhrases && !phrases
+  // Same for the noun list.
+  useEffect(() => {
+    if (!preferNouns || nouns) return
+    let cancelled = false
+    import('./dictionaries/nouns.txt?raw').then(module => {
+      if (!cancelled) setNouns(parseNouns(module.default))
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [preferNouns, nouns])
+
+  const loadingNote = [includePhrases && !phrases && 'phrases', preferNouns && !nouns && 'nouns']
+    .filter(Boolean)
+    .join(' and ')
 
   const matches = useMemo(() => {
     if (!dict || digits.length !== 3) return null
     return findMatchingWords(digits, dict, { commonOnly, phrases: includePhrases ? phrases : null })
       .filter(m => !(hideAmbiguous && m.altDigits.length))
+      .filter(m => !(preferNouns && nouns && !isNoun(nouns, m.word)))
       .sort(sortShortest ? shortestFirst : longestFirst)
-  }, [dict, digits, sortShortest, commonOnly, hideAmbiguous, includePhrases, phrases])
+  }, [dict, digits, sortShortest, commonOnly, hideAmbiguous, includePhrases, phrases, preferNouns, nouns])
 
   const closeRules = useCallback(() => setRulesOpen(false), [])
 
@@ -109,7 +130,7 @@ function App() {
             <div className="results-bar">
               <span>
                 {matches.length.toLocaleString()} matches
-                {phrasesLoading && <span className="loading-note"> · loading phrases…</span>}
+                {loadingNote && <span className="loading-note"> · loading {loadingNote}…</span>}
               </span>
               <div className="options">
                 <label>
@@ -131,6 +152,10 @@ function App() {
                     onChange={e => setIncludePhrases(e.target.checked)}
                   />
                   Include multi-word phrases
+                </label>
+                <label>
+                  <input type="checkbox" checked={preferNouns} onChange={e => setPreferNouns(e.target.checked)} />
+                  Nouns only
                 </label>
               </div>
             </div>
@@ -176,6 +201,10 @@ function App() {
             CC BY-SA 4.0
           </a>
         </p>
+        <details>
+          <summary>Noun list from WordNet 3.1, © 2011 Princeton University (WordNet license)</summary>
+          <pre>{wordnetLicense}</pre>
+        </details>
       </footer>
     </main>
   )
