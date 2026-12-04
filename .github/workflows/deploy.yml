@@ -27,9 +27,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # Builds dist/bookend-system.html (the app) and dist/index.html (a small
+      # landing page with the link-preview tags that forwards to the app)
       - run: npm run build
-      # Also serve it as index.html so the bare site address works
-      - run: cp dist/bookend-system.html dist/index.html
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

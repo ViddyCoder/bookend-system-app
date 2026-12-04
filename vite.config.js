@@ -48,8 +48,12 @@ function packageFields() {
   }
 }
 
-// Renames the built index.html (the dev server still serves index.html).
-// Listed after viteSingleFile so it renames the finished, all-in-one file.
+// Renames the built index.html to `fileName` (the dev server still serves index.html),
+// and writes a tiny index.html landing page in its place. The landing page has the
+// same <head> tags (title, icon, link-preview tags) but none of the app, so link
+// previews work in apps that won't read large pages (Signal for Android gives up
+// on anything over 2 MB). Visitors are sent straight on to `fileName`.
+// Listed after viteSingleFile so it works on the finished, all-in-one file.
 function renameHtml(fileName) {
   return {
     name: 'rename-html',
@@ -60,8 +64,32 @@ function renameHtml(fileName) {
       if (!html) return
       delete bundle['index.html']
       this.emitFile({ type: 'asset', fileName, source: html.source })
+      this.emitFile({ type: 'asset', fileName: 'index.html', source: landingPage(String(html.source), fileName) })
     },
   }
+}
+
+function landingPage(appHtml, appFile) {
+  // Everything in <head> before the app's inlined script: the meta tags, title and icon
+  const headStart = appHtml.indexOf('<head>') + '<head>'.length
+  const scriptStart = appHtml.indexOf('<script', headStart)
+  if (headStart < '<head>'.length || scriptStart < 0) throw new Error('rename-html: could not find the <head> tags')
+  const headTags = appHtml.slice(headStart, scriptStart).trim()
+  if (headTags.length > 100_000) throw new Error('rename-html: landing page <head> is unexpectedly large')
+
+  // Redirect with JavaScript only: preview services don't run it, so they read
+  // this small page; a meta refresh could send them on to the large one.
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    ${headTags}
+    <script>location.replace(${JSON.stringify(appFile)} + location.search + location.hash)</script>
+  </head>
+  <body>
+    <p><a href="${appFile}">Open the app</a></p>
+  </body>
+</html>
+`
 }
 
 // https://vite.dev/config/

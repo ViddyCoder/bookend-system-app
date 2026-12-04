@@ -17,7 +17,7 @@ Dictionary.
 npm install
 npm run dev      # development server at http://localhost:5173
 npm test         # matching rules tests
-npm run build    # dist/bookend-system.html
+npm run build    # dist/bookend-system.html (+ a small dist/index.html landing page)
 ```
 
 To release a new version, run `npm version 1.0.2 --no-git-tag-version` (with
@@ -26,7 +26,9 @@ README; the app shows it at the bottom of the page.
 
 The build is a single self-contained HTML file with the dictionaries built in,
 so it works offline and can be opened directly on a phone or hosted as a static
-file.
+file. The build also writes a 4 KB `index.html` with the same title and
+link-preview tags, which forwards to the app. Share the site's root address so
+apps that skip large pages (such as Signal) still show a preview.
 
 ## Data files
 
