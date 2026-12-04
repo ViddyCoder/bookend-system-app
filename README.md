@@ -1,0 +1,51 @@
+# The Bookend System
+
+A web app that finds words and phrases encoding three-digit numbers under the
+Bookend System: the first digit is the first consonant sound, the second digit
+the first vowel after it, and the third digit the final consonant sound. The
+full rules are in [src/assets/bookend-system.md](src/assets/bookend-system.md)
+and in the app's Rules panel.
+
+Words are matched by pronunciation, not spelling, using the CMU Pronouncing
+Dictionary.
+
+## Running it
+
+```sh
+npm install
+npm run dev      # development server at http://localhost:5173
+npm test         # matching rules tests
+npm run build    # dist/bookend-system.html
+```
+
+The build is a single self-contained HTML file with the dictionaries built in,
+so it works offline and can be opened directly on a phone or hosted as a static
+file.
+
+## Data files
+
+All in `src/dictionaries/`:
+
+| File | What it is | How it's made |
+|---|---|---|
+| `cmudict.txt` | Word pronunciations | CMU Pronouncing Dictionary |
+| `known-words.txt` | The cmudict words that are ordinary English words, used by "Hide names" | `npm run build:words` |
+| `phrases-with-pronunciation.txt` | Multi-word phrases with pronunciations | `node ../data/add-pronunciations.js` |
+
+The matching rules (digit-to-sound mappings and ambiguity flags) are in
+[src/bookend.js](src/bookend.js).
+
+## Credits
+
+- **Pronunciations:** the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict),
+  © 1993–2015 Carnegie Mellon University, used under a BSD-style license. See
+  [src/dictionaries/CMUDICT-LICENSE.txt](src/dictionaries/CMUDICT-LICENSE.txt).
+  The pronunciations in `known-words.txt` and `phrases-with-pronunciation.txt`
+  are derived from it.
+- **Multi-word phrases:** from [Wiktionary](https://en.wiktionary.org/wiki/Category:English_multiword_terms),
+  available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+  The phrase list in `phrases-with-pronunciation.txt` is shared under the same
+  license.
+- **Name filtering:** `known-words.txt` is built by checking words against the
+  en_US Hunspell dictionary from the [`dictionary-en`](https://github.com/wooorm/dictionaries)
+  package (used at build time only; see that package for its license).

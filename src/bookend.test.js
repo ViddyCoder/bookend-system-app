@@ -1,0 +1,79 @@
+// npm test  (uses Node's built-in test runner)
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createDictionary, findMatchingWords, parsePhrases } from './bookend.js'
+
+const dictDir = new URL('./dictionaries/', import.meta.url)
+const dict = createDictionary(
+  readFileSync(new URL('cmudict.txt', dictDir), 'utf8'),
+  readFileSync(new URL('known-words.txt', dictDir), 'utf8'),
+)
+
+const find = (digits, word, opts) => findMatchingWords(digits, dict, opts).find(m => m.word === word)
+
+function assertEncodes(digits, words, opts) {
+  for (const word of words) assert.ok(find(digits, word, opts), `${word} should encode ${digits}`)
+}
+
+function assertNotEncodes(digits, words, opts) {
+  for (const word of words) assert.ok(!find(digits, word, opts), `${word} should not encode ${digits}`)
+}
+
+test('worked examples from bookend-system.md', () => {
+  assertEncodes('601', ['SHOWBOAT'])
+  assertEncodes('442', ['RAN', 'RATTAN'])
+  assertEncodes('472', ['WREN'])
+  assertEncodes('955', ['BILE', 'PILE', 'BIBLE', 'BICYCLE'])
+  assertEncodes('387', ['MAKE'])
+  assertEncodes('153', ['DIME', 'TIME'])
+  assertEncodes('233', ['HONEYCOMB'])
+})
+
+test('leading vowels, H and W are skipped; first vowel after the first consonant counts', () => {
+  assertEncodes('253', ['ENZYME'])
+  assertEncodes('911', ['HABIT', 'ABBOT'])
+  assertNotEncodes('941', ['HABIT'])
+  assertNotEncodes('273', ['ENZYME'])
+})
+
+test('closing consonant is the final consonant sound', () => {
+  assertEncodes('971', ['BEST']) // st closes on t
+  assertNotEncodes('970', ['BEST'])
+  assertEncodes('471', ['RENT']) // nt closes on t
+  assertNotEncodes('478', ['RENT'])
+  assertNotEncodes('970', ['BET'])
+})
+
+test('plurals and past tenses of other entries are hidden', () => {
+  assertNotEncodes('910', ['BABIES'])
+})
+
+test('Hide names drops proper names', () => {
+  assertNotEncodes('601', ['GIOVANNETTI'])
+  assertEncodes('601', ['GIOVANNETTI'], { commonOnly: false })
+})
+
+test('each word appears once, even with several pronunciations', () => {
+  const words = findMatchingWords('153', dict, { commonOnly: false }).map(m => m.word)
+  assert.equal(words.length, new Set(words).size)
+})
+
+test('ambiguous vowels are flagged with the alternative number', () => {
+  assert.ok(find('911', 'HABIT').altDigits.includes('961'))
+  assert.deepEqual(find('601', 'SHOWBOAT').altDigits, [])
+  assert.deepEqual(find('153', 'TIME').altDigits, [])
+})
+
+test('multi-word phrases are included only when passed in', () => {
+  const phrases = parsePhrases(readFileSync(new URL('phrases-with-pronunciation.txt', dictDir), 'utf8'))
+  assert.ok(find('153', 'time bomb', { phrases }), 'time bomb should encode 153') // example from bookend-system.md
+  assert.ok(find('442', 'slag heap', { phrases }) === undefined) // s + l… opens on 0, not 4
+  assert.ok(find('009', 'slag heap', { phrases }) === undefined)
+  assert.ok(find('049', 'slag heap', { phrases }), 'slag heap should encode 049')
+  assert.ok(!find('153', 'time bomb'), 'phrases are off by default')
+})
+
+test('a closing "st" is not flagged as ambiguous', () => {
+  assert.deepEqual(find('971', 'BEST').altDigits, [])
+})

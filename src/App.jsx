@@ -1,0 +1,193 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  consonantLabels,
+  createDictionary,
+  findMatchingWords,
+  longestFirst,
+  parsePhrases,
+  shortestFirst,
+  vowelLabels,
+} from './bookend.js'
+import { usePersistentState } from './usePersistentState.js'
+import { RulesSidebar } from './RulesSidebar.jsx'
+// Built into the page (?raw) so the single-file build works offline.
+import cmudictText from './dictionaries/cmudict.txt?raw'
+import knownWordsText from './dictionaries/known-words.txt?raw'
+import cmudictLicense from './dictionaries/CMUDICT-LICENSE.txt?raw'
+import './App.css'
+
+const PAGE_SIZE = 200
+
+function App() {
+  const [dict, setDict] = useState(null)
+  const [digits, setDigits] = usePersistentState('digits', '')
+  const [sortShortest, setSortShortest] = usePersistentState('sortShortest', false)
+  const [commonOnly, setCommonOnly] = usePersistentState('hideNames', true)
+  const [hideAmbiguous, setHideAmbiguous] = usePersistentState('hideAmbiguous', false)
+  const [includePhrases, setIncludePhrases] = usePersistentState('includePhrases', false)
+  const [phrases, setPhrases] = useState(null)
+  const [expandedFor, setExpandedFor] = useState(null) // the digits "Show all" was clicked for
+  const [rulesOpen, setRulesOpen] = useState(false)
+
+  // Parse after the first paint so the page shows "Loading…" instead of a blank screen.
+  useEffect(() => {
+    const timer = setTimeout(() => setDict(createDictionary(cmudictText, knownWordsText)), 0)
+    return () => clearTimeout(timer)
+  }, [])
+
+  // The phrase list is large, so it's only loaded and parsed once it's first wanted.
+  useEffect(() => {
+    if (!includePhrases || phrases) return
+    let cancelled = false
+    import('./dictionaries/phrases-with-pronunciation.txt?raw').then(module => {
+      if (!cancelled) setPhrases(parsePhrases(module.default))
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [includePhrases, phrases])
+
+  const phrasesLoading = includePhrases && !phrases
+
+  const matches = useMemo(() => {
+    if (!dict || digits.length !== 3) return null
+    return findMatchingWords(digits, dict, { commonOnly, phrases: includePhrases ? phrases : null })
+      .filter(m => !(hideAmbiguous && m.altDigits.length))
+      .sort(sortShortest ? shortestFirst : longestFirst)
+  }, [dict, digits, sortShortest, commonOnly, hideAmbiguous, includePhrases, phrases])
+
+  const closeRules = useCallback(() => setRulesOpen(false), [])
+
+  const showAll = expandedFor === digits
+  const visible = matches && (showAll ? matches : matches.slice(0, PAGE_SIZE))
+
+  return (
+    <main className="app">
+      <nav className="top-bar">
+        <button
+          type="button"
+          className="rules-toggle"
+          onClick={() => setRulesOpen(open => !open)}
+          aria-expanded={rulesOpen}
+          aria-controls="rules-sidebar"
+        >
+          ☰ Rules
+        </button>
+      </nav>
+      <RulesSidebar open={rulesOpen} onClose={closeRules} />
+
+      <header>
+        <h1>The Bookend System</h1>
+        <br></br>
+        <p className="subtitle">Enter a three-digit number to find words that encode it.</p>
+      </header>
+
+      <input
+        className="digits-input"
+        type="text"
+        inputMode="numeric"
+        autoComplete="off"
+        placeholder="000"
+        maxLength={3}
+        value={digits}
+        onChange={e => setDigits(e.target.value.replace(/\D/g, '').slice(0, 3))}
+        aria-label="Three-digit number"
+        autoFocus
+      />
+
+      <div className="decode">
+        <DecodeCell digit={digits[0]} role="Opens" labels={consonantLabels} />
+        <DecodeCell digit={digits[1]} role="First vowel" labels={vowelLabels} />
+        <DecodeCell digit={digits[2]} role="Closes" labels={consonantLabels} />
+      </div>
+
+      <section className="results" aria-live="polite">
+        {!dict && <p className="status">Loading dictionary…</p>}
+        {dict && !matches && <p className="status">{dict.entries.length.toLocaleString()} pronunciations loaded.</p>}
+        {matches && (
+          <>
+            <div className="results-bar">
+              <span>
+                {matches.length.toLocaleString()} matches
+                {phrasesLoading && <span className="loading-note"> · loading phrases…</span>}
+              </span>
+              <div className="options">
+                <label>
+                  <input type="checkbox" checked={commonOnly} onChange={e => setCommonOnly(e.target.checked)} />
+                  Hide names
+                </label>
+                <label>
+                  <input type="checkbox" checked={hideAmbiguous} onChange={e => setHideAmbiguous(e.target.checked)} />
+                  Hide ambiguous ★
+                </label>
+                <label>
+                  <input type="checkbox" checked={sortShortest} onChange={e => setSortShortest(e.target.checked)} />
+                  Shortest first
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={includePhrases}
+                    onChange={e => setIncludePhrases(e.target.checked)}
+                  />
+                  Include multi-word phrases
+                </label>
+              </div>
+            </div>
+            {matches.length === 0 && <p className="status">No matches found.</p>}
+            <ul className="word-list">
+              {visible.map(m => (
+                <li key={`${m.word}\t${m.phonemes}`}>
+                  <span className="word">
+                    {m.word.toLowerCase()}
+                    {m.altDigits.length > 0 && (
+                      <span className="ambiguous" title={`Ambiguous: might also decode to ${m.altDigits.join(' or ')}`}>
+                        ★ {m.altDigits.join(', ')}
+                      </span>
+                    )}
+                  </span>
+                  <span className="phonemes">{m.phonemes}</span>
+                </li>
+              ))}
+            </ul>
+            {visible.length < matches.length && (
+              <button type="button" className="show-all" onClick={() => setExpandedFor(digits)}>
+                Show all {matches.length.toLocaleString()}
+              </button>
+            )}
+          </>
+        )}
+      </section>
+
+      <footer className="credits">
+        <details>
+          <summary>
+            Pronunciations from the CMU Pronouncing Dictionary, © 1993–2015 Carnegie Mellon University (BSD license)
+          </summary>
+          <pre>{cmudictLicense}</pre>
+        </details>
+        <p>
+          Multi-word phrases from{' '}
+          <a href="https://en.wiktionary.org/wiki/Category:English_multiword_terms" target="_blank" rel="noreferrer">
+            Wiktionary
+          </a>
+          , available under{' '}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">
+            CC BY-SA 4.0
+          </a>
+        </p>
+      </footer>
+    </main>
+  )
+}
+
+function DecodeCell({ digit, role, labels }) {
+  return (
+    <div className={`decode-cell${digit === undefined ? ' empty' : ''}`}>
+      <span className="decode-role">{role}</span>
+      <span className="decode-sound">{digit === undefined ? '—' : labels[digit]}</span>
+    </div>
+  )
+}
+
+export default App

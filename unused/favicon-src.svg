@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .end { fill: #1f2937; }
+    @media (prefers-color-scheme: dark) { .end { fill: #e5e7eb; } }
+  </style>
+  <!-- left bookend -->
+  <rect class="end" x="3" y="4" width="4" height="23" rx="1"/>
+  <rect class="end" x="3" y="24" width="10" height="3" rx="1"/>
+  <!-- right bookend -->
+  <rect class="end" x="25" y="4" width="4" height="23" rx="1"/>
+  <rect class="end" x="19" y="24" width="10" height="3" rx="1"/>
+  <!-- books -->
+  <rect x="8.5" y="10" width="4.5" height="14" rx="0.75" fill="#0d9488"/>
+  <rect x="13.75" y="7" width="4.5" height="17" rx="0.75" fill="#f59e0b"/>
+  <rect x="19" y="11" width="4.5" height="13" rx="0.75" fill="#dc2626"/>
+</svg>
