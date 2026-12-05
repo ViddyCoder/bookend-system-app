@@ -108,14 +108,19 @@ function alternativeNumbers(digits, encodedVowel) {
 }
 
 // cats -> cat, boxes -> box, babies -> baby (words are uppercase)
-function hasBaseForm(word, wordSet) {
+// Only real English words count as base forms; CMUdict alone also holds names
+// and acronyms (COMPAS would make COMPASS look like a plural).
+function hasBaseForm(word, knownWords) {
   const candidates = [word.slice(0, -1), word.slice(0, -2), word.slice(0, -3) + 'Y']
-  return candidates.some(c => wordSet.has(c))
+  return candidates.some(c => knownWords.has(c))
 }
+
+// Adding S never makes a word ending in SS (compass, glass, boss).
+const looksPlural = word => word.endsWith('S') && !word.endsWith('SS')
 
 /**
  * Finds every dictionary entry matching the 3 digits, one per word.
- * `dict` is { entries, wordSet, knownWords } as returned by createDictionary.
+ * `dict` is { entries, knownWords } as returned by createDictionary.
  * With commonOnly, words not in the English word list (mostly names) are dropped.
  * Each match is { word, phonemes, altDigits }; altDigits lists the other numbers
  * an ambiguous word might decode to (empty if unambiguous).
@@ -134,8 +139,8 @@ export function findMatchingWords(digits, dict, { commonOnly = true, phrases = n
     if (commonOnly && !dict.knownWords.has(word)) continue
     const match = pattern.exec(entry.phonemes)
     if (!match) continue
-    if (word.endsWith('ED') && hasBaseForm(word, dict.wordSet)) continue
-    if (word.endsWith('S') && hasBaseForm(word, dict.wordSet)) continue
+    if (word.endsWith('ED') && hasBaseForm(word, dict.knownWords)) continue
+    if (looksPlural(word) && hasBaseForm(word, dict.knownWords)) continue
     seen.add(word)
     matches.push({ ...entry, altDigits: alternativeNumbers(digits, match[1]) })
   }
@@ -178,7 +183,6 @@ export function createDictionary(dictText, knownText) {
   const entries = parseDictionary(dictText)
   return {
     entries,
-    wordSet: new Set(entries.map(e => e.word)),
     knownWords: new Set(knownText.split(/\r?\n/)),
   }
 }

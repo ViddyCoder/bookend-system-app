@@ -71,6 +71,10 @@ test('plurals and past tenses of other entries are hidden', () => {
   assertNotEncodes('910', ['BABIES'])
 })
 
+test('words ending in SS are not mistaken for plurals', () => {
+  assertEncodes('710', ['COMPASS']) // CMUdict also has COMPAS, a name
+})
+
 test('Hide names drops proper names', () => {
   assertNotEncodes('601', ['GIOVANNETTI'])
   assertEncodes('601', ['GIOVANNETTI'], { commonOnly: false })
