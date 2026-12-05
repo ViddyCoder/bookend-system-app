@@ -108,11 +108,13 @@ function App() {
         className="digits-input"
         type="text"
         inputMode="numeric"
+        enterKeyHint="done"
         autoComplete="off"
         placeholder="000"
         maxLength={3}
         value={digits}
         onChange={e => setDigits(e.target.value.replace(/\D/g, '').slice(0, 3))}
+        onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
         aria-label="Three-digit number"
         autoFocus
       />
