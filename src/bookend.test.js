@@ -43,6 +43,22 @@ test('leading vowels, H and W are skipped; first vowel after the first consonant
   assertNotEncodes('273', ['ENZYME'])
 })
 
+test('"or" counts as oh; "aw" counts as short o', () => {
+  assertEncodes('003', ['SORGHUM'])
+  assertNotEncodes('093', ['SORGHUM'])
+  assertEncodes('800', ['FORCE'])
+  assertNotEncodes('890', ['FORCE'])
+  assertEncodes('597', ['LOG']) // L AO1 G: no R, stays short o
+  assertNotEncodes('507', ['LOG'])
+})
+
+test('British English: "or" counts as short o, like "aw"', () => {
+  const british = { british: true }
+  assert.ok(find('093', 'SORGHUM', british))
+  assert.ok(!find('003', 'SORGHUM', british))
+  assert.ok(find('597', 'LOG', british))
+})
+
 test('closing consonant is the final consonant sound', () => {
   assertEncodes('971', ['BEST']) // st closes on t
   assertNotEncodes('970', ['BEST'])

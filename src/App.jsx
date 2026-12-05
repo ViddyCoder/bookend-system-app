@@ -33,6 +33,7 @@ function App() {
   const [phrases, setPhrases] = useState(null)
   const [preferNouns, setPreferNouns] = usePersistentState('preferNouns', true)
   const [nouns, setNouns] = useState(null)
+  const [british, setBritish] = usePersistentState('british', false)
   const [expandedFor, setExpandedFor] = useState(null) // the digits "Show all" was clicked for
   const [rulesOpen, setRulesOpen] = useState(false)
 
@@ -72,11 +73,11 @@ function App() {
 
   const matches = useMemo(() => {
     if (!dict || digits.length !== 3) return null
-    return findMatchingWords(digits, dict, { commonOnly, phrases: includePhrases ? phrases : null })
+    return findMatchingWords(digits, dict, { commonOnly, british, phrases: includePhrases ? phrases : null })
       .filter(m => !(hideAmbiguous && m.altDigits.length))
       .filter(m => !(preferNouns && nouns && !isNoun(nouns, m.word)))
       .sort(sortShortest ? shortestFirst : longestFirst)
-  }, [dict, digits, sortShortest, commonOnly, hideAmbiguous, includePhrases, phrases, preferNouns, nouns])
+  }, [dict, digits, sortShortest, commonOnly, british, hideAmbiguous, includePhrases, phrases, preferNouns, nouns])
 
   const closeRules = useCallback(() => setRulesOpen(false), [])
 
@@ -159,6 +160,10 @@ function App() {
                 <label>
                   <input type="checkbox" checked={preferNouns} onChange={e => setPreferNouns(e.target.checked)} />
                   Nouns only
+                </label>
+                <label title={'"or" (fork) counts as short o, like "aw" (law), instead of oh'}>
+                  <input type="checkbox" checked={british} onChange={e => setBritish(e.target.checked)} />
+                  British English
                 </label>
               </div>
             </div>

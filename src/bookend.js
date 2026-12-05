@@ -29,8 +29,12 @@ const endConsonantMap = {
 }
 
 // First vowel (second digit). CMUdict stress markers are 0-2.
+// CMUdict writes both "or" (fork: F AO1 R K) and "aw" (law: L AO1) as AO.
+// In American English "or" sounds like "oh" + r, so AO before R counts as oh
+// and any other AO as short o. In British English "or" and "aw" are the same
+// vowel, so every AO counts as short o (see britishVowelMap).
 const vowelMap = {
-  0: String.raw`(?:OW[0-2]?)`, // oh
+  0: String.raw`(?:OW[0-2]?|AO[0-2]?(?=\s+R\b))`, // oh, incl. "or"
   1: String.raw`(?:AH[0-2]?|AX[0-2]?)`, // uh
   2: String.raw`(?:UW[0-2]?)`, // ooh
   3: String.raw`(?:IY[0-2]?)`, // ee
@@ -39,7 +43,13 @@ const vowelMap = {
   6: String.raw`(?:IH[0-2]?)`, // short i
   7: String.raw`(?:EH[0-2]?)`, // short e
   8: String.raw`(?:EY[0-2]?)`, // ay
-  9: String.raw`(?:AA[0-2]?|AO[0-2]?)`, // short o, approximate
+  9: String.raw`(?:AA[0-2]?|AO[0-2]?(?!\s+R\b))`, // short o, incl. "aw" but not "or"
+}
+
+const britishVowelMap = {
+  ...vowelMap,
+  0: String.raw`(?:OW[0-2]?)`, // oh
+  9: String.raw`(?:AA[0-2]?|AO[0-2]?)`, // short o, incl. "aw" and "or"
 }
 
 // HH and W count as "transparent", like vowels.
@@ -65,11 +75,11 @@ export function parseDictionary(text) {
   return entries
 }
 
-export function buildPhoneticRegex(digits) {
+export function buildPhoneticRegex(digits, { british = false } = {}) {
   if (!/^\d{3}$/.test(digits)) throw new Error('Input must be exactly 3 digits.')
 
   const c1 = consonantMap[digits[0]]
-  const v = vowelMap[digits[1]]
+  const v = (british ? britishVowelMap : vowelMap)[digits[1]]
   const c2 = endConsonantMap[digits[2]]
 
   const consonant = String.raw`(?!${ANY_VOWEL_MID}\b)[A-Z0-2]+`
@@ -111,9 +121,10 @@ function hasBaseForm(word, wordSet) {
  * an ambiguous word might decode to (empty if unambiguous).
  * `phrases` (from parsePhrases) adds multi-word phrases to the search. They come
  * from a curated lowercase word list, so the name and plural filters don't apply.
+ * With british, "or" counts as short o instead of oh (see vowelMap).
  */
-export function findMatchingWords(digits, dict, { commonOnly = true, phrases = null } = {}) {
-  const pattern = buildPhoneticRegex(digits)
+export function findMatchingWords(digits, dict, { commonOnly = true, phrases = null, british = false } = {}) {
+  const pattern = buildPhoneticRegex(digits, { british })
   const seen = new Set()
   const matches = []
 
