@@ -134,6 +134,12 @@ When a single word proves hard to find, phrases are fully valid. A two-word phra
 
 For a phrase, read the phonetic features across the whole phrase as if it were spoken continuously: the first consonant of the first word, the first vowel of the first word, and the final consonant of the last word.
 
+### Plurals and Past Tenses
+
+Avoid plurals for numbers ending in 0. A plural adds an *s* or *z* sound to the singular, so *cats* (740) is easily recalled as *cat* (741), and the final digit is lost. Prefer a word whose closing *s* or *z* belongs to the word itself, such as *compass* (710).
+
+For the same reason, avoid past tenses for numbers ending in 1. The *-ed* ending adds a *t* or *d* sound, so *jumped* (611) is easily recalled as *jump* (619). Avoid past tenses even more strictly than plurals. A past tense is usually an action, not an object, so it is both harder to picture and easier to misremember.
+
 ---
 
 ## On Lexicons
