@@ -1,12 +1,13 @@
 {
   "name": "bookend-system-app",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.3",
   "description": "Turn any three-digit number into a memorable word.",
   "homepage": "https://viddycoder.github.io/bookend-system-app/",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/sync-version.js",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",

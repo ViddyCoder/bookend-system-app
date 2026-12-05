@@ -1,6 +1,7 @@
 // Copies the version from package.json into README.md, between the
 // <!-- version --> and <!-- /version --> markers.
-// Runs automatically after `npm version <new version>`; can also be run by hand:
+// Runs automatically before `npm run build` and after `npm version <new version>`;
+// can also be run by hand:
 //   node scripts/sync-version.js
 import { readFileSync, writeFileSync } from 'fs'
 
