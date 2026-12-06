@@ -22,6 +22,12 @@ import './App.css'
 
 const PAGE_SIZE = 200
 
+/** Adds delta to the number, wrapping 999 ↔ 000. Empty input starts from 000 (+) or 999 (−). */
+function stepDigits(digits, delta) {
+  const n = digits === '' ? (delta > 0 ? -1 : 0) : Number(digits)
+  return String((n + delta + 1000) % 1000).padStart(3, '0')
+}
+
 function App() {
   const [dict, setDict] = useState(null)
   const [digits, setDigits] = usePersistentState('digits', '')
@@ -105,20 +111,28 @@ function App() {
         <p className="subtitle">Enter a three-digit number to find words that encode it.</p>
       </header>
 
-      <input
-        className="digits-input"
-        type="text"
-        inputMode="numeric"
-        enterKeyHint="done"
-        autoComplete="off"
-        placeholder="000"
-        maxLength={3}
-        value={digits}
-        onChange={e => setDigits(e.target.value.replace(/\D/g, '').slice(0, 3))}
-        onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
-        aria-label="Three-digit number"
-        autoFocus
-      />
+      <div className="digits-row">
+        <button type="button" className="step-button" onClick={() => setDigits(stepDigits(digits, -1))} aria-label="Decrement">
+          −
+        </button>
+        <input
+          className="digits-input"
+          type="text"
+          inputMode="numeric"
+          enterKeyHint="done"
+          autoComplete="off"
+          placeholder="000"
+          maxLength={3}
+          value={digits}
+          onChange={e => setDigits(e.target.value.replace(/\D/g, '').slice(0, 3))}
+          onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
+          aria-label="Three-digit number"
+          autoFocus
+        />
+        <button type="button" className="step-button" onClick={() => setDigits(stepDigits(digits, 1))} aria-label="Increment">
+          +
+        </button>
+      </div>
 
       <div className="decode">
         <DecodeCell digit={digits[0]} role="Opens" labels={consonantLabels} />

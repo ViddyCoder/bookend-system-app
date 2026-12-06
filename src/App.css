@@ -19,8 +19,38 @@ h1 {
   margin: 0;
 }
 
-.digits-input {
+.digits-row {
   align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.step-button {
+  width: 56px;
+  height: 56px;
+  font: 600 32px/1 var(--mono);
+  color: var(--text-h);
+  background: var(--code-bg);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  touch-action: manipulation; /* no double-tap zoom when tapping quickly */
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover {
+    border-color: var(--accent-border);
+  }
+  &:active {
+    background: var(--accent-bg);
+  }
+  &:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+  }
+}
+
+.digits-input {
   width: 4.2ch;
   font: 600 56px/1 var(--mono);
   letter-spacing: 0.15em;
