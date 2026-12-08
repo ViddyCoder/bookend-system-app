@@ -1,6 +1,6 @@
 # The Bookend System
 
-**Version:** <!-- version -->v1.1.0<!-- /version -->
+**Version:** <!-- version -->v1.1.1<!-- /version -->
 
 A web app that finds words and phrases encoding three-digit numbers under the
 Bookend System: the first digit is the first consonant sound, the second digit
