@@ -91,6 +91,30 @@ h1 {
   }
 }
 
+/* Phones: the input row about 25% smaller, so the date row fits narrow screens */
+@media (max-width: 600px) {
+  .digits-row {
+    gap: 9px;
+  }
+  .date-row {
+    gap: 6px;
+  }
+  .digits-input {
+    font-size: 42px; /* width is in ch, so it shrinks with the font */
+    padding: 9px 6px 9px 15px;
+    border-radius: 9px;
+  }
+  .step-button {
+    width: 42px;
+    height: 42px;
+    font-size: 24px;
+    border-radius: 9px;
+  }
+  .date-separator {
+    font-size: 30px;
+  }
+}
+
 .decode {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
