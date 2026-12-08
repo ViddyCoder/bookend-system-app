@@ -7,7 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-08
+
 ### Added
+- Date Mode: encode a month and day, with H and W opening months 11 and 12.
 - The app can be installed on Android from Chrome, with home-screen icons, and opens offline.
 - Increment and decrement buttons on the digit input.
 - Notes on plurals and past tense in the bookend system explanation.

@@ -26,6 +26,23 @@ h1 {
   gap: 12px;
 }
 
+.mode-toggle {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.date-row {
+  gap: 8px;
+}
+
+.date-separator {
+  font: 600 40px/1 var(--mono);
+  color: var(--text-h);
+}
+
 .step-button {
   width: 56px;
   height: 56px;
@@ -48,6 +65,10 @@ h1 {
     outline: none;
     border-color: var(--accent);
   }
+}
+
+.digits-input.two-digit {
+  width: 3.2ch;
 }
 
 .digits-input {

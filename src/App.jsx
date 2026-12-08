@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   consonantLabels,
   createDictionary,
+  dateCode,
   findMatchingWords,
   isNoun,
   longestFirst,
+  monthConsonantLabels,
   parseNouns,
   parsePhrases,
   shortestFirst,
@@ -28,6 +30,22 @@ function stepDigits(digits, delta) {
   return String((n + delta + 1000) % 1000).padStart(3, '0')
 }
 
+/** Adds delta to the day, wrapping 31 ↔ 00. Empty input starts from 00 (+) or 31 (−). */
+function stepDay(day, delta) {
+  const n = day === '' ? (delta > 0 ? -1 : 0) : Number(day)
+  return String((n + delta + 32) % 32).padStart(2, '0')
+}
+
+// Typed month: 1-12, allowing a leading 0 ("0" on the way to "05").
+const isMonthInput = v => v === '' || v === '0' || (v !== '00' && Number(v) >= 1 && Number(v) <= 12)
+const isDayInput = v => v === '' || Number(v) <= 31
+
+/** A date-mode code as a date: 'H05' -> '11/05', '031' -> '10/31'. */
+function codeAsDate(code) {
+  const month = code[0] === 'H' ? 11 : code[0] === 'W' ? 12 : Number(code[0]) || 10
+  return `${month}/${code.slice(1)}`
+}
+
 function App() {
   const [dict, setDict] = useState(null)
   const [digits, setDigits] = usePersistentState('digits', '')
@@ -40,6 +58,10 @@ function App() {
   const [preferNouns, setPreferNouns] = usePersistentState('preferNouns', true)
   const [nouns, setNouns] = useState(null)
   const [british, setBritish] = usePersistentState('british', false)
+  const [dateMode, setDateMode] = usePersistentState('dateMode', false)
+  const [month, setMonth] = usePersistentState('month', '')
+  const [day, setDay] = usePersistentState('day', '')
+  const dayInput = useRef(null)
   const [expandedFor, setExpandedFor] = useState(null) // the digits "Show all" was clicked for
   const [rulesOpen, setRulesOpen] = useState(false)
 
@@ -77,17 +99,29 @@ function App() {
     .filter(Boolean)
     .join(' and ')
 
+  // What is searched for: the three digits, or in date mode the dateCode ('305', 'H05', ...)
+  const monthValid = Number(month) >= 1 && Number(month) <= 12
+  const code = dateMode
+    ? monthValid && day !== '' ? dateCode(Number(month), Number(day)) : null
+    : digits.length === 3 ? digits : null
+  // The sounds shown in the decode boxes, filled in as they are typed
+  const decodeChars = dateMode
+    ? [monthValid ? dateCode(Number(month), 0)[0] : undefined, ...(day === '' ? [] : day.padStart(2, '0'))]
+    : [...digits]
+  const showAltCode = dateMode ? codeAsDate : alt => alt
+
   const matches = useMemo(() => {
-    if (!dict || digits.length !== 3) return null
-    return findMatchingWords(digits, dict, { commonOnly, british, phrases: includePhrases ? phrases : null })
+    if (!dict || !code) return null
+    return findMatchingWords(code, dict, { commonOnly, british, date: dateMode, phrases: includePhrases ? phrases : null })
       .filter(m => !(hideAmbiguous && m.altDigits.length))
       .filter(m => !(preferNouns && nouns && !isNoun(nouns, m.word)))
       .sort(sortShortest ? shortestFirst : longestFirst)
-  }, [dict, digits, sortShortest, commonOnly, british, hideAmbiguous, includePhrases, phrases, preferNouns, nouns])
+  }, [dict, code, dateMode, sortShortest, commonOnly, british, hideAmbiguous, includePhrases, phrases, preferNouns, nouns])
 
   const closeRules = useCallback(() => setRulesOpen(false), [])
 
-  const showAll = expandedFor === digits
+  const searchKey = `${dateMode ? 'date' : 'number'}:${code}`
+  const showAll = expandedFor === searchKey
   const visible = matches && (showAll ? matches : matches.slice(0, PAGE_SIZE))
 
   return (
@@ -108,36 +142,94 @@ function App() {
       <header>
         <h1>The Bookend System</h1>
         <br></br>
-        <p className="subtitle">Enter a three-digit number to find words that encode it.</p>
+        <p className="subtitle">
+          {dateMode
+            ? 'Enter a month and day to find words that encode the date.'
+            : 'Enter a three-digit number to find words that encode it.'}
+        </p>
       </header>
 
-      <div className="digits-row">
-        <button type="button" className="step-button" onClick={() => setDigits(stepDigits(digits, -1))} aria-label="Decrement">
-          −
-        </button>
-        <input
-          className="digits-input"
-          type="text"
-          inputMode="numeric"
-          enterKeyHint="done"
-          autoComplete="off"
-          placeholder="000"
-          maxLength={3}
-          value={digits}
-          onChange={e => setDigits(e.target.value.replace(/\D/g, '').slice(0, 3))}
-          onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
-          aria-label="Three-digit number"
-          autoFocus
-        />
-        <button type="button" className="step-button" onClick={() => setDigits(stepDigits(digits, 1))} aria-label="Increment">
-          +
-        </button>
-      </div>
+      <label className="mode-toggle" title="Months 1–10 open on the digit sounds (10 as 0), 11 on h and 12 on w">
+        <input type="checkbox" checked={dateMode} onChange={e => setDateMode(e.target.checked)} />
+        Date Mode
+      </label>
+
+      {dateMode ? (
+        <div className="digits-row date-row">
+          <input
+            className="digits-input two-digit"
+            type="text"
+            inputMode="numeric"
+            enterKeyHint="next"
+            autoComplete="off"
+            placeholder="MM"
+            maxLength={2}
+            value={month}
+            onChange={e => {
+              const v = e.target.value.replace(/\D/g, '').slice(0, 2)
+              if (!isMonthInput(v)) return
+              setMonth(v)
+              // Move on to the day once the month can't be extended (2-9, or two digits)
+              if (v.length === 2 || Number(v) >= 2) dayInput.current?.focus()
+            }}
+            onKeyDown={e => { if (e.key === 'Enter') dayInput.current?.focus() }}
+            aria-label="Month (1–12)"
+            autoFocus
+          />
+          <span className="date-separator" aria-hidden="true">/</span>
+          <button type="button" className="step-button" onClick={() => setDay(stepDay(day, -1))} aria-label="Previous day">
+            −
+          </button>
+          <input
+            ref={dayInput}
+            className="digits-input two-digit"
+            type="text"
+            inputMode="numeric"
+            enterKeyHint="done"
+            autoComplete="off"
+            placeholder="DD"
+            maxLength={2}
+            value={day}
+            onChange={e => {
+              const v = e.target.value.replace(/\D/g, '').slice(0, 2)
+              if (isDayInput(v)) setDay(v)
+            }}
+            onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
+            aria-label="Day (0–31)"
+          />
+          <button type="button" className="step-button" onClick={() => setDay(stepDay(day, 1))} aria-label="Next day">
+            +
+          </button>
+        </div>
+      ) : (
+        <div className="digits-row">
+          <button type="button" className="step-button" onClick={() => setDigits(stepDigits(digits, -1))} aria-label="Decrement">
+            −
+          </button>
+          <input
+            className="digits-input"
+            type="text"
+            inputMode="numeric"
+            enterKeyHint="done"
+            autoComplete="off"
+            placeholder="000"
+            maxLength={3}
+            value={digits}
+            onChange={e => setDigits(e.target.value.replace(/\D/g, '').slice(0, 3))}
+            onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
+            aria-label="Three-digit number"
+            autoFocus
+          />
+          <button type="button" className="step-button" onClick={() => setDigits(stepDigits(digits, 1))} aria-label="Increment">
+            +
+          </button>
+        </div>
+      )}
 
       <div className="decode">
-        <DecodeCell digit={digits[0]} role="Opens" labels={consonantLabels} />
-        <DecodeCell digit={digits[1]} role="First vowel" labels={vowelLabels} />
-        <DecodeCell digit={digits[2]} role="Closes" labels={consonantLabels} />
+        <DecodeCell digit={decodeChars[0]} role={dateMode ? 'Month' : 'Opens'} labels={dateMode ? monthConsonantLabels : consonantLabels} />
+        <DecodeCell digit={decodeChars[1]} role={dateMode ? 'Day tens' : 'First vowel'} labels={vowelLabels} />
+        <DecodeCell digit={decodeChars[2]} role={dateMode ? 'Day ones' : 'Closes'} labels={consonantLabels} />
       </div>
 
       <section className="results" aria-live="polite">
@@ -188,8 +280,8 @@ function App() {
                   <span className="word">
                     {m.word.toLowerCase()}
                     {m.altDigits.length > 0 && (
-                      <span className="ambiguous" title={`Ambiguous: might also decode to ${m.altDigits.join(' or ')}`}>
-                        ★ {m.altDigits.join(', ')}
+                      <span className="ambiguous" title={`Ambiguous: might also decode to ${m.altDigits.map(showAltCode).join(' or ')}`}>
+                        ★ {m.altDigits.map(showAltCode).join(', ')}
                       </span>
                     )}
                   </span>
@@ -198,7 +290,7 @@ function App() {
               ))}
             </ul>
             {visible.length < matches.length && (
-              <button type="button" className="show-all" onClick={() => setExpandedFor(digits)}>
+              <button type="button" className="show-all" onClick={() => setExpandedFor(searchKey)}>
                 Show all {matches.length.toLocaleString()}
               </button>
             )}

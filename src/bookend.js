@@ -55,10 +55,30 @@ const britishVowelMap = {
 // HH and W count as "transparent", like vowels.
 const ANY_VOWEL_MID = String.raw`(?:AA|AE|AH|AO|AW|AY|EH|ER|EY|IH|IY|OW|OY|UH|UW|AX|HH|W)[0-2]?`
 const ANY_VOWEL = String.raw`(?:AA|AE|AH|AO|AW|AY|EH|EY|IH|IY|OW|OY|UH|UW|AX|HH|W)[0-2]?`
+// In date mode H and W open months 11 and 12, so they are not skipped at the start.
+const VOWEL_ONLY = String.raw`(?:AA|AE|AH|AO|AW|AY|EH|EY|IH|IY|OW|OY|UH|UW|AX)[0-2]?`
+
+// Date mode: the month is the opening consonant. Months 1-9 use the digit
+// mapping, 10 uses 0, and 11 and 12 open on H and W.
+const monthConsonantMap = { ...consonantMap, H: String.raw`(?:HH)`, W: String.raw`(?:W)` }
 
 // Human-readable labels, from bookend-system.md
 export const consonantLabels = ['s / z', 't / d', 'n', 'm', 'r', 'l', 'sh / ch / j', 'k / g', 'f / v', 'p / b']
 export const vowelLabels = ['oh', 'uh', 'ooh', 'ee', 'short a', 'eye', 'short i', 'short e', 'ay', 'short o']
+export const monthConsonantLabels = { ...consonantLabels, H: 'h', W: 'w' }
+
+/**
+ * The code a date is searched as: month sound, then the day as two digits.
+ * 3/5 -> '305', 10/31 -> '031', 11/5 -> 'H05', 12/25 -> 'W25'.
+ */
+export function dateCode(month, day) {
+  if (!(month >= 1 && month <= 12)) throw new Error('Month must be 1-12.')
+  if (!(day >= 0 && day <= 31)) throw new Error('Day must be 0-31.')
+  const opening = month === 11 ? 'H' : month === 12 ? 'W' : String(month % 10)
+  return opening + String(day).padStart(2, '0')
+}
+
+const isDate = code => Number(code.slice(1)) <= 31
 
 /** Parses a CMU-style dictionary into [{ word, phonemes }]. */
 export function parseDictionary(text) {
@@ -75,10 +95,16 @@ export function parseDictionary(text) {
   return entries
 }
 
-export function buildPhoneticRegex(digits, { british = false } = {}) {
-  if (!/^\d{3}$/.test(digits)) throw new Error('Input must be exactly 3 digits.')
+/**
+ * With date, `digits` is a dateCode: its first character may be H or W, and
+ * a leading H or W is no longer skipped, so it only opens months 11 and 12.
+ */
+export function buildPhoneticRegex(digits, { british = false, date = false } = {}) {
+  if (date) {
+    if (!/^[0-9HW]\d\d$/.test(digits)) throw new Error('Input must be a date code such as 305 or H05.')
+  } else if (!/^\d{3}$/.test(digits)) throw new Error('Input must be exactly 3 digits.')
 
-  const c1 = consonantMap[digits[0]]
+  const c1 = (date ? monthConsonantMap : consonantMap)[digits[0]]
   const v = (british ? britishVowelMap : vowelMap)[digits[1]]
   const c2 = endConsonantMap[digits[2]]
 
@@ -92,7 +118,8 @@ export function buildPhoneticRegex(digits, { british = false } = {}) {
   // consonants, and the first vowel after it.
   // enzyme: EH skipped, N + AY + M -> 253.  habit: HH AE skipped, B + AH + T -> 911
   // The first vowel is captured (group 1) so ambiguous vowels can be flagged.
-  const opening = String.raw`^(?:${ANY_VOWEL}\s+)*${c1}(?:\s+${consonant})*\s+(${v})`
+  const skipped = date ? VOWEL_ONLY : ANY_VOWEL
+  const opening = String.raw`^(?:${skipped}\s+)*${c1}(?:\s+${consonant})*\s+(${v})`
 
   return new RegExp(opening + ending)
 }
@@ -127,9 +154,15 @@ const looksPlural = word => word.endsWith('S') && !word.endsWith('SS')
  * `phrases` (from parsePhrases) adds multi-word phrases to the search. They come
  * from a curated lowercase word list, so the name and plural filters don't apply.
  * With british, "or" counts as short o instead of oh (see vowelMap).
+ * With date, `digits` is a dateCode (see buildPhoneticRegex), and only
+ * alternatives that are also dates (day 31 or less) count as ambiguous.
  */
-export function findMatchingWords(digits, dict, { commonOnly = true, phrases = null, british = false } = {}) {
-  const pattern = buildPhoneticRegex(digits, { british })
+export function findMatchingWords(digits, dict, { commonOnly = true, phrases = null, british = false, date = false } = {}) {
+  const pattern = buildPhoneticRegex(digits, { british, date })
+  const alternatives = vowel => {
+    const alts = alternativeNumbers(digits, vowel)
+    return date ? alts.filter(isDate) : alts
+  }
   const seen = new Set()
   const matches = []
 
@@ -142,12 +175,12 @@ export function findMatchingWords(digits, dict, { commonOnly = true, phrases = n
     if (word.endsWith('ED') && hasBaseForm(word, dict.knownWords)) continue
     if (looksPlural(word) && hasBaseForm(word, dict.knownWords)) continue
     seen.add(word)
-    matches.push({ ...entry, altDigits: alternativeNumbers(digits, match[1]) })
+    matches.push({ ...entry, altDigits: alternatives(match[1]) })
   }
 
   for (const entry of phrases ?? []) {
     const match = pattern.exec(entry.phonemes)
-    if (match) matches.push({ ...entry, altDigits: alternativeNumbers(digits, match[1]) })
+    if (match) matches.push({ ...entry, altDigits: alternatives(match[1]) })
   }
 
   return matches
