@@ -214,6 +214,42 @@ h1 {
 
 /* ---- Rules sidebar ---- */
 
+.update-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  font-size: 15px;
+  color: var(--text-h);
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+
+  span {
+    flex: 1;
+  }
+}
+
+.update-reload {
+  padding: 6px 14px;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.update-dismiss {
+  padding: 0 4px;
+  font: 22px/1 var(--sans);
+  color: var(--text);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
 .top-bar {
   display: flex;
 }

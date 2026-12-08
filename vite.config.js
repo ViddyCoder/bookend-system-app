@@ -92,10 +92,23 @@ function landingPage(appHtml, appFile) {
 `
 }
 
+// Writes version.json with the package.json version, so the installed app can
+// tell when a newer version has been deployed (see src/useUpdateCheck.js).
+function versionFile() {
+  const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
+  return {
+    name: 'version-file',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version }) })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   // Relative URLs, so files from public/ (manifest, icons, service worker)
   // resolve under the GitHub Pages subfolder
   base: './',
-  plugins: [react(), packageFields(), viteSingleFile(), inlineIcons(), renameHtml('bookend-system.html')],
+  plugins: [react(), packageFields(), viteSingleFile(), inlineIcons(), renameHtml('bookend-system.html'), versionFile()],
 })

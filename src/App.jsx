@@ -14,6 +14,7 @@ import {
 } from './bookend.js'
 import { clampDay, isDayInput, isMonthInput, isValidDate, isValidMonth, stepDate } from './dates.js'
 import { usePersistentState } from './usePersistentState.js'
+import { useUpdateCheck } from './useUpdateCheck.js'
 import { RulesSidebar } from './RulesSidebar.jsx'
 // Built into the page (?raw) so the single-file build works offline.
 import cmudictText from './dictionaries/cmudict.txt?raw'
@@ -61,6 +62,8 @@ function App() {
   }
   const [expandedFor, setExpandedFor] = useState(null) // the digits "Show all" was clicked for
   const [rulesOpen, setRulesOpen] = useState(false)
+  const newVersion = useUpdateCheck()
+  const [updateDismissed, setUpdateDismissed] = useState(false)
 
   // Parse after the first paint so the page shows "Loading…" instead of a blank screen.
   useEffect(() => {
@@ -123,6 +126,17 @@ function App() {
 
   return (
     <main className="app">
+      {newVersion && !updateDismissed && (
+        <div className="update-banner" role="status">
+          <span>Version {newVersion} is available.</span>
+          <button type="button" className="update-reload" onClick={() => location.reload()}>
+            Reload
+          </button>
+          <button type="button" className="update-dismiss" onClick={() => setUpdateDismissed(true)} aria-label="Not now">
+            ×
+          </button>
+        </div>
+      )}
       <nav className="top-bar">
         <button
           type="button"

@@ -42,6 +42,11 @@ work are in `public/`, which the build copies into `dist/` unchanged:
 - `sw.js`: a service worker that caches the app for offline use; it fetches
   from the network first, so new versions show up whenever the phone is online
 
+The build also writes `dist/version.json`. While the installed app is open it
+checks that file (on opening, on returning to the foreground and every 30
+minutes) and, when a newer version has been deployed, shows a banner with a
+**Reload** button.
+
 ## Data files
 
 All in `src/dictionaries/`:

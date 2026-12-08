@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- The installed app checks for a new version when it opens, when it comes back to the foreground and every 30 minutes, and offers to reload.
+
 ## [1.1.1] - 2026-12-08
 
 ### Changed
