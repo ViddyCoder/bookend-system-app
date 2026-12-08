@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Date Mode only accepts real days for the chosen month (1–29 for February, so Feb 29 can be encoded).
+- In Date Mode, the + and − buttons roll over into the next or previous month, and from Dec 31 to Jan 1.
+
 ## [1.1.0] - 2026-12-08
 
 ### Added

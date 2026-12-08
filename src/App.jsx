@@ -12,6 +12,7 @@ import {
   shortestFirst,
   vowelLabels,
 } from './bookend.js'
+import { clampDay, isDayInput, isMonthInput, isValidDate, isValidMonth, stepDate } from './dates.js'
 import { usePersistentState } from './usePersistentState.js'
 import { RulesSidebar } from './RulesSidebar.jsx'
 // Built into the page (?raw) so the single-file build works offline.
@@ -30,15 +31,6 @@ function stepDigits(digits, delta) {
   return String((n + delta + 1000) % 1000).padStart(3, '0')
 }
 
-/** Adds delta to the day, wrapping 31 ↔ 00. Empty input starts from 00 (+) or 31 (−). */
-function stepDay(day, delta) {
-  const n = day === '' ? (delta > 0 ? -1 : 0) : Number(day)
-  return String((n + delta + 32) % 32).padStart(2, '0')
-}
-
-// Typed month: 1-12, allowing a leading 0 ("0" on the way to "05").
-const isMonthInput = v => v === '' || v === '0' || (v !== '00' && Number(v) >= 1 && Number(v) <= 12)
-const isDayInput = v => v === '' || Number(v) <= 31
 
 /** A date-mode code as a date: 'H05' -> '11/05', '031' -> '10/31'. */
 function codeAsDate(code) {
@@ -62,6 +54,11 @@ function App() {
   const [month, setMonth] = usePersistentState('month', '')
   const [day, setDay] = usePersistentState('day', '')
   const dayInput = useRef(null)
+  const stepDay = delta => {
+    const next = stepDate(month, day, delta)
+    setMonth(next.month)
+    setDay(next.day)
+  }
   const [expandedFor, setExpandedFor] = useState(null) // the digits "Show all" was clicked for
   const [rulesOpen, setRulesOpen] = useState(false)
 
@@ -100,9 +97,9 @@ function App() {
     .join(' and ')
 
   // What is searched for: the three digits, or in date mode the dateCode ('305', 'H05', ...)
-  const monthValid = Number(month) >= 1 && Number(month) <= 12
+  const monthValid = isValidMonth(month)
   const code = dateMode
-    ? monthValid && day !== '' ? dateCode(Number(month), Number(day)) : null
+    ? isValidDate(month, day) ? dateCode(Number(month), Number(day)) : null
     : digits.length === 3 ? digits : null
   // The sounds shown in the decode boxes, filled in as they are typed
   const decodeChars = dateMode
@@ -169,6 +166,7 @@ function App() {
               const v = e.target.value.replace(/\D/g, '').slice(0, 2)
               if (!isMonthInput(v)) return
               setMonth(v)
+              setDay(clampDay(day, v)) // e.g. 31 becomes 29 when the month changes to 2
               // Move on to the day once the month can't be extended (2-9, or two digits)
               if (v.length === 2 || Number(v) >= 2) dayInput.current?.focus()
             }}
@@ -177,7 +175,7 @@ function App() {
             autoFocus
           />
           <span className="date-separator" aria-hidden="true">/</span>
-          <button type="button" className="step-button" onClick={() => setDay(stepDay(day, -1))} aria-label="Previous day">
+          <button type="button" className="step-button" onClick={() => stepDay(-1)} aria-label="Previous day">
             −
           </button>
           <input
@@ -192,12 +190,12 @@ function App() {
             value={day}
             onChange={e => {
               const v = e.target.value.replace(/\D/g, '').slice(0, 2)
-              if (isDayInput(v)) setDay(v)
+              if (isDayInput(v, month)) setDay(v)
             }}
             onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
-            aria-label="Day (0–31)"
+            aria-label="Day"
           />
-          <button type="button" className="step-button" onClick={() => setDay(stepDay(day, 1))} aria-label="Next day">
+          <button type="button" className="step-button" onClick={() => stepDay(1)} aria-label="Next day">
             +
           </button>
         </div>
