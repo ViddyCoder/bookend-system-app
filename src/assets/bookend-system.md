@@ -95,6 +95,25 @@ This exception exists so that H- and W-initial words remain available as candida
 
 ---
 
+## Date Mode
+
+Date mode encodes a month and day (such as a birthday) instead of a three-digit number. The month is the opening consonant, and the day, written as two digits (05, 31), gives the first vowel and the closing consonant.
+
+| Month | Opening consonant |
+|---|---|
+| 1–9 | the same as digits 1–9 |
+| 10 | the same as digit 0 (s / z) |
+| 11 | h |
+| 12 | w |
+
+Because H and W now stand for months 11 and 12, the H and W exception does not apply in date mode: a word that opens with H or W only encodes a date in November or December.
+
+- **"hotel"** → h (11), oh (0), l (5) → 11/05
+- **"wheat"** → w (12), ee (3), t (1) → 12/31
+- **"habit"** → normally 911, but in date mode it opens on h, so it is not a September date
+
+---
+
 ## Ambiguous Vowels
 
 If there is ambiguity between a short i and unstressed e, as in the word "habit", then don't use the word.

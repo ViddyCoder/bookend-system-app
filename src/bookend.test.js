@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
   createDictionary,
+  dateCode,
   findMatchingWords,
   isNoun,
   parseNouns,
@@ -116,4 +117,30 @@ test('README shows the version from package.json (run: node scripts/sync-version
 
 test('a closing "st" is not flagged as ambiguous', () => {
   assert.deepEqual(find('971', 'BEST').altDigits, [])
+})
+
+test('dateCode: months 1-10 use the digit mapping, 11 and 12 open on H and W', () => {
+  assert.equal(dateCode(3, 5), '305')
+  assert.equal(dateCode(10, 31), '031')
+  assert.equal(dateCode(11, 0), 'H00')
+  assert.equal(dateCode(12, 25), 'W25')
+  assert.throws(() => dateCode(13, 1))
+  assert.throws(() => dateCode(1, 32))
+})
+
+test('date mode: H and W open months 11 and 12 and are no longer skipped', () => {
+  const date = { date: true }
+  assert.ok(find('H00', 'HOSE', date), 'hose should encode 11/00')
+  assert.ok(find('H05', 'HOTEL', date), 'hotel should encode 11/05')
+  assert.ok(find('W31', 'WHEAT', date), 'wheat should encode 12/31')
+  // Normal mode skips the H of habit (911); in date mode it opens month 11
+  assert.ok(find('911', 'HABIT'))
+  assert.ok(!find('911', 'HABIT', date))
+  assert.ok(find('911', 'ABBOT', date), 'leading vowels are still skipped')
+  assert.ok(!find('233', 'HONEYCOMB', date)) // 233 in normal mode
+})
+
+test('date mode: alternatives that are not dates are not ambiguous', () => {
+  assert.deepEqual(find('911', 'ABBOT', { date: true }).altDigits, []) // 9/61 is not a date
+  assert.ok(find('911', 'ABBOT').altDigits.includes('961'))
 })
