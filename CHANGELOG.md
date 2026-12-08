@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- The app can be installed on Android from Chrome, with home-screen icons, and opens offline.
 - Increment and decrement buttons on the digit input.
 - Notes on plurals and past tense in the bookend system explanation.
 - "British English" checkbox for vowel mapping.

@@ -94,5 +94,8 @@ function landingPage(appHtml, appFile) {
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Relative URLs, so files from public/ (manifest, icons, service worker)
+  // resolve under the GitHub Pages subfolder
+  base: './',
   plugins: [react(), packageFields(), viteSingleFile(), inlineIcons(), renameHtml('bookend-system.html')],
 })

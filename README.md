@@ -30,6 +30,18 @@ file. The build also writes a 4 KB `index.html` with the same title and
 link-preview tags, which forwards to the app. Share the site's root address so
 apps that skip large pages (such as Signal) still show a preview.
 
+### Installing on Android
+
+The site is an installable web app. Open it in Chrome on Android and choose
+**Install app** (or **Add to Home screen**) from the menu. It then opens in its
+own window from the home screen and works offline. The files that make this
+work are in `public/`, which the build copies into `dist/` unchanged:
+
+- `manifest.webmanifest`: the app's name, start page and icons
+- `icons/`: home-screen icons, drawn from the favicon design
+- `sw.js`: a service worker that caches the app for offline use; it fetches
+  from the network first, so new versions show up whenever the phone is online
+
 ## Data files
 
 All in `src/dictionaries/`:
