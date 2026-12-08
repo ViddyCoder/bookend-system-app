@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- Increment and decrement buttons on the digit input.
+- Notes on plurals and past tense in the bookend system explanation.
+- "British English" checkbox for vowel mapping.
+
+### Fixed
+- Words ending in "ss" are no longer mistaken for plurals.
+
+## [1.0.3] - 2026-12-04
+
+### Added
+- The version number is synced across the project at build time.
+- Pressing Enter dismisses the on-screen keyboard.
+- Link preview when sharing the app, including a fix for apps with a size limit.
+
+## [1.0.1] - 2026-12-04
+
+### Added
+- The app version is shown in the UI.
+- GitHub Actions workflow that publishes the app to GitHub Pages, with build and deploy as separate jobs.
+- Checkbox to show only nouns.
+- Improved explanation of the system, with better examples.
+- Original data sources and the scripts used to process them.
+
+## [0.0.0] - 2026-12-04
+
+### Added
+- Initial release.
